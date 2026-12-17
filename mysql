@@ -104,8 +104,12 @@ constraint fk_pengiriman_pegawai
 foreign key (id_pegawai)
 references pegawai(id_pegawai),
 
-constraint fk_pengiriman_cabang
-foreign key (id_cabang)
+constraint fk_pengiriman_cabang_asal
+foreign key (id_cabang_asal)
+references cabang(id_cabang),
+
+constraint fk_pengiriman_cabang_tujuan
+foreign key (id_cabang_tujuan)
 references cabang(id_cabang));
 
 create table penyortiran (
@@ -126,7 +130,7 @@ references pegawai(id_pegawai),
 
 constraint fk_penyortiran_cabang
 foreign key (id_cabang)
-references cabang(id_cabang)
+references cabang(id_cabang),
 
 constraint fk_penyortiran_pengiriman
 foreign key (id_pengiriman)
