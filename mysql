@@ -33,7 +33,7 @@ no_telp varchar(30) not null);
 
 create table pegawai (
 id_pegawai varchar(10) primary key not null,
-id_cabang int not null,
+id_cabang varchar(10) not null,
 nama varchar(40) not null,
 email varchar(30) not null,
 peran varchar(20) not null,
@@ -81,7 +81,8 @@ id_tarif varchar(10) not null,
 id_penerima varchar(10) not null,
 id_pelanggan varchar(10) not null,
 id_pegawai varchar(10) not null,
-id_cabang varchar(10) not null,
+id_cabang_asal VARCHAR(10) NOT NULL,
+id_cabang_tujuan VARCHAR(10) NOT NULL,
 nomor_resi varchar(50) not null,
 tanggal_pengiriman datetime not null,
 total_biaya decimal(12,2) not null,
@@ -112,6 +113,7 @@ id_penyortiran varchar(10) primary key not null,
 id_wilayah varchar(10) not null,
 id_pegawai varchar(10) not null,
 id_pengiriman varchar(10) not null,
+id_cabang VARCHAR(10) NOT NULL,
 waktu_sortir datetime not null,
 
 constraint fk_penyortiran_wilayah
@@ -121,6 +123,10 @@ references wilayah(id_wilayah),
 constraint fk_penyortiran_pegawai
 foreign key (id_pegawai)
 references pegawai(id_pegawai),
+
+constraint fk_penyortiran_cabang
+foreign key (id_cabang)
+references cabang(id_cabang)
 
 constraint fk_penyortiran_pengiriman
 foreign key (id_pengiriman)
@@ -215,3 +221,163 @@ alasan varchar(50) not null,
 constraint fk_gagal_penugasan
 foreign key (id_penugasan)
 references penugasan_kurir(id_penugasan));
+
+
+INSERT INTO wilayah (id_wilayah, provinsi, kota) VALUES
+  ('W001', 'Jawa Barat', 'Bandung'),
+  ('W002', 'Jawa Tengah', 'Semarang'),
+  ('W003', 'DKI Jakarta', 'Jakarta'),
+  ('W004', 'DI Yogyakarta', 'Yogyakarta'),
+  ('W005', 'Jawa Timur', 'Surabaya');
+
+INSERT INTO cabang (id_cabang, nama_cabang, alamat) VALUES
+  ('C001', 'Cabang Bandung', 'Jl. Asia Afrika No.10, Bandung'),
+  ('C002', 'Cabang Jakarta', 'Jl. Basuki Rahmat No.12, Jakarta'),
+  ('C003', 'Cabang Semarang', 'Jl. Mawar Melati No.122, Semarang'),
+  ('C004', 'Cabang Yogyakarta', 'Jl. Terusan Solo No.3, Yogyakarta'),
+  ('C005', 'Cabang Surabaya', 'Jl. Situraja No.2, Surabaya');
+
+INSERT INTO layanan (id_layanan, nama_layanan, estimasi_hari) VALUES
+  ('L001', 'Reguler', 3),
+  ('L002', 'Express', 1),
+  ('L003', 'Ekonomi', 5);
+
+INSERT INTO tarif (id_tarif, tarif_per_kg, tarif_minimum, id_wilayah, id_layanan) VALUES
+  ('T001', 20000, 10000, 'W005', 'L001'),
+  ('T002', 30000, 15000, 'W003', 'L002'),
+  ('T003', 15000, 7000, 'W004', 'L003');
+
+INSERT INTO pelanggan (id_pelanggan, nama, email, alamat, no_telp) VALUES
+  ('PL001', 'Taesan', 'dongmin108@gmail.com', 'Jl. Dago No.12, Bandung', '081 234 567 266'),
+  ('PL002', 'Shey', 'shey@gmail.com', 'Jl. Darmo No.16, Semarang', '081 234 560 002'),
+  ('PL003', 'Ivy', 'ivy@gmail.com', 'Jl. Cihampelas No.20, Bandung', '081 234 560 003'),
+  ('PL004', 'Fajar Nugraha', 'fajar.nugraha@gmail.com', 'Jl. Kemang Raya No.8, Jakarta', '081 234 560 004');
+
+INSERT INTO penerima (id_penerima, nama, alamat, no_telp) VALUES
+  ('PN001', 'Haechan', 'Jl. Kebon Jeruk Raya No.3, Jakarta', '082 345 670 001'),
+  ('PN002', 'Morel', 'Jl. Tunjungan No.14, Surabaya', '082 345 670 002'),
+  ('PN003', 'Diana', 'Jl. Malioboro No.5, Yogyakarta', '082 345 670 003'),
+  ('PN004', 'Hadi Susanto', 'Jl. Buah Batu No.77, Bandung', '082 345 670 004'),
+  ('PN005', 'Mega Puspita', 'Jl. Gajah Mada No.30, Semarang', '082 345 670 005'),
+  ('PN006', 'Arif Rahman', 'Jl. Tebet Barat No.11, Jakarta', '082 345 670 006');
+
+INSERT INTO pegawai (id_pegawai, nama, email, peran, no_telp, id_cabang) VALUES
+  ('PG001', 'Lulu', 'lulu@ekspedisi.com', 'Kurir', '081 345 670 001', 'C002'),
+  ('PG002', 'Anton', 'anton@ekspedisi.com', 'Kurir', '081 345 670 002', 'C005'),
+  ('PG003', 'Ricky', 'ricky@ekspedisi.com', 'Kurir', '081 345 670 003', 'C004'),
+  ('PG004', 'Rui', 'rui@ekspedisi.com', 'Petugas Operasional', '081 345 670 004', 'C001'),
+  ('PG005', 'Chan', 'chan@ekspedisi.com', 'Petugas Operasional', '081 345 670 005', 'C003'),
+  ('PG006', 'Maya Anggraini', 'maya@ekspedisi.com', 'Petugas Operasional', '081 345 670 006', 'C002');
+
+INSERT INTO kurir (plat_nomor, kendaraan, id_pegawai) VALUES
+  ('B 1234 TA', 'Motor Honda Beat', 'PG001'),
+  ('L 2345 HC', 'Motor Yamaha NMAX', 'PG002'),
+  ('AB 3456 JK', 'Motor Honda Vario', 'PG003');
+
+INSERT INTO petugas_operasional (shift, id_pegawai) VALUES
+  ('Pagi', 'PG004'),
+  ('Malam', 'PG005'),
+  ('Pagi', 'PG006');
+
+INSERT INTO pengiriman (id_pengiriman, nomor_resi, tanggal_pengiriman, total_biaya, status_akhir, id_tarif, id_penerima, id_pelanggan, id_pegawai, id_cabang_asal, id_cabang_tujuan) VALUES
+  ('K001', 'RES001', '2026-12-10 08:30:00', 90000, 'Dalam Perjalanan', 'T002', 'PN001', 'PL001', 'PG004', 'C001', 'C002'),
+  ('K002', 'RES002', '2026-12-11 08:00:00', 60000, 'Terkirim', 'T001', 'PN002', 'PL002', 'PG005', 'C003', 'C005'),
+  ('K003', 'RES003', '2026-12-12 08:30:00', 22500, 'Terkendala', 'T003', 'PN003', 'PL003', 'PG004', 'C001', 'C004'),
+  ('K004', 'RES004', '2026-12-13 08:00:00', 75000, 'Terkirim', 'T001', 'PN004', 'PL004', 'PG006', 'C002', 'C004'),
+  ('K005', 'RES005', '2026-12-14 09:00:00', 24000, 'Dalam Perjalanan', 'T002', 'PN005', 'PL001', 'PG004', 'C001', 'C005'),
+  ('K006', 'RES006', '2026-12-14 17:30:00', 90000, 'Dalam Perjalanan', 'T003', 'PN003', 'PL002', 'PG005', 'C003', 'C004'),
+  ('K007', 'RES007', '2026-12-14 09:30:00', 30000, 'Terkirim', 'T002', 'PN006', 'PL003', 'PG004', 'C001', 'C002'),
+  ('K008', 'RES008', '2026-12-15 17:00:00', 36000, 'Terkendala', 'T001', 'PN002', 'PL002', 'PG005', 'C003', 'C005');
+
+INSERT INTO paket (id_paket, jumlah, jenis_barang, lebar, panjang, berat, id_pengiriman) VALUES
+  ('PK001', 1, 'Sepatu', 25, 35, 2, 'K001'),
+  ('PK002', 1, 'Tas', 20, 30, 1, 'K001'),
+  ('PK003', 2, 'Buku', 20, 25, 3, 'K002'),
+  ('PK004', 1, 'Pakaian', 25, 30, 1, 'K003'),
+  ('PK005', 1, 'Jam Tangan', 10, 15, 0.5, 'K003'),
+  ('PK006', 1, 'Elektronik', 30, 40, 2.5, 'K004'),
+  ('PK007', 3, 'Batik', 30, 40, 1.2, 'K005'),
+  ('PK008', 1, 'Peralatan Dapur', 40, 50, 6, 'K006'),
+  ('PK009', 5, 'Kaos', 25, 30, 1.5, 'K007'),
+  ('PK010', 1, 'Kamera', 15, 20, 1.2, 'K008');
+
+INSERT INTO pembayaran (id_pembayaran, jumlah, tanggal_bayar, metode, status, id_pengiriman) VALUES
+  ('BY001', 90000, '2026-12-10 08:43:00', 'Transfer', 'Lunas', 'K001'),
+  ('BY002', 60000, '2026-12-11 08:16:00', 'QRIS', 'Lunas', 'K002'),
+  ('BY003', 22500, '2026-12-12 08:49:00', 'Tunai', 'Lunas', 'K003'),
+  ('BY004', 75000, '2026-12-13 08:22:00', 'Transfer', 'Lunas', 'K004'),
+  ('BY005', 24000, '2026-12-14 09:25:00', 'QRIS', 'Lunas', 'K005'),
+  ('BY006', 90000, '2026-12-14 17:58:00', 'Transfer', 'Lunas', 'K006'),
+  ('BY007', 30000, '2026-12-14 10:01:00', 'Tunai', 'Lunas', 'K007'),
+  ('BY008', 36000, '2026-12-15 17:34:00', 'QRIS', 'Lunas', 'K008');
+
+INSERT INTO riwayat_status (id_riwayat, status, waktu, keterangan, id_pengiriman) VALUES
+  ('R001', 'Dibuat', '2026-12-10 08:30:00', 'Data pengiriman dibuat', 'K001'),
+  ('R002', 'Disortir', '2026-12-10 09:00:00', 'Paket disortir di Cabang Bandung', 'K001'),
+  ('R003', 'Dalam Perjalanan', '2026-12-10 15:00:00', 'Paket berangkat dari cabang asal', 'K001'),
+  ('R004', 'Dibuat', '2026-12-11 08:00:00', 'Data pengiriman dibuat', 'K002'),
+  ('R005', 'Disortir', '2026-12-11 10:00:00', 'Paket disortir di Cabang Semarang', 'K002'),
+  ('R006', 'Dalam Perjalanan', '2026-12-11 16:00:00', 'Paket berangkat dari cabang asal', 'K002'),
+  ('R007', 'Terkirim', '2026-12-14 09:00:00', 'Paket diterima penerima', 'K002'),
+  ('R008', 'Dibuat', '2026-12-12 08:30:00', 'Data pengiriman dibuat', 'K003'),
+  ('R009', 'Disortir', '2026-12-12 09:00:00', 'Paket disortir di Cabang Bandung', 'K003'),
+  ('R010', 'Dalam Perjalanan', '2026-12-12 17:00:00', 'Paket berangkat dari cabang asal', 'K003'),
+  ('R011', 'Terkendala', '2026-12-16 16:30:00', 'Paket gagal terkirim', 'K003'),
+  ('R012', 'Dibuat', '2026-12-13 08:00:00', 'Data pengiriman dibuat', 'K004'),
+  ('R013', 'Disortir', '2026-12-13 09:00:00', 'Paket disortir di Cabang Jakarta', 'K004'),
+  ('R014', 'Dalam Perjalanan', '2026-12-13 14:00:00', 'Paket berangkat dari cabang asal', 'K004'),
+  ('R015', 'Terkirim', '2026-12-15 13:00:00', 'Paket diterima penerima', 'K004'),
+  ('R016', 'Dibuat', '2026-12-14 09:00:00', 'Data pengiriman dibuat', 'K005'),
+  ('R017', 'Disortir', '2026-12-14 10:00:00', 'Paket disortir di Cabang Bandung', 'K005'),
+  ('R018', 'Dalam Perjalanan', '2026-12-14 16:00:00', 'Paket berangkat dari cabang asal', 'K005'),
+  ('R019', 'Dibuat', '2026-12-14 17:30:00', 'Data pengiriman dibuat', 'K006'),
+  ('R020', 'Disortir', '2026-12-14 19:00:00', 'Paket disortir di Cabang Semarang', 'K006'),
+  ('R021', 'Dalam Perjalanan', '2026-12-14 23:00:00', 'Paket berangkat dari cabang asal', 'K006'),
+  ('R022', 'Dibuat', '2026-12-14 09:30:00', 'Data pengiriman dibuat', 'K007'),
+  ('R023', 'Disortir', '2026-12-14 10:30:00', 'Paket disortir di Cabang Bandung', 'K007'),
+  ('R024', 'Dalam Perjalanan', '2026-12-14 15:30:00', 'Paket berangkat dari cabang asal', 'K007'),
+  ('R025', 'Terkirim', '2026-12-15 16:00:00', 'Paket diterima penerima', 'K007'),
+  ('R026', 'Dibuat', '2026-12-15 17:00:00', 'Data pengiriman dibuat', 'K008'),
+  ('R027', 'Disortir', '2026-12-15 19:00:00', 'Paket disortir di Cabang Semarang', 'K008'),
+  ('R028', 'Dalam Perjalanan', '2026-12-15 23:00:00', 'Paket berangkat dari cabang asal', 'K008'),
+  ('R029', 'Terkendala', '2026-12-17 12:30:00', 'Paket gagal terkirim', 'K008');
+
+-- penugasan_kurir
+INSERT INTO penugasan_kurir (id_penugasan, tanggal_tugas, id_pengiriman, id_pegawai) VALUES
+  ('TU001', '2026-12-10 08:16:00', 'K001', 'PG001'),
+  ('TU002', '2026-12-14 07:27:00', 'K002', 'PG002'),
+  ('TU003', '2026-12-16 08:38:00', 'K003', 'PG003'),
+  ('TU004', '2026-12-15 07:49:00', 'K004', 'PG003'),
+  ('TU005', '2026-12-17 08:10:00', 'K005', 'PG002'),
+  ('TU006', '2026-12-18 07:21:00', 'K006', 'PG003'),
+  ('TU007', '2026-12-15 08:32:00', 'K007', 'PG001'),
+  ('TU008', '2026-12-17 07:43:00', 'K008', 'PG002');
+
+INSERT INTO bukti_penerimaan (id_bukti, waktu_penerimaan, foto, id_penugasan) VALUES
+  ('BP001', '2026-12-14 09:00:00', 'foto_res002.jpg', 'TU002'),
+  ('BP002', '2026-12-15 16:00:00', 'foto_res007.jpg', 'TU007'),
+  ('BP003', '2026-12-15 13:00:00', 'foto_res004.jpg', 'TU004');
+
+INSERT INTO penerimaan_gagal (id_gagal, waktu, alasan, id_penugasan) VALUES
+  ('G001', '2026-12-16 16:30:00', 'Penerima tidak berada di lokasi', 'TU003'),
+  ('G002', '2026-12-17 12:30:00', 'Penerima tidak berada di lokasi', 'TU008');
+
+INSERT INTO penyortiran (id_penyortiran, waktu_sortir, id_wilayah, id_pegawai, id_cabang, id_pengiriman) VALUES
+  ('SY001', '2026-12-10 09:00:00', 'W003', 'PG004', 'C001', 'K001'),
+  ('SY002', '2026-12-11 10:00:00', 'W005', 'PG005', 'C003', 'K002'),
+  ('SY003', '2026-12-12 09:00:00', 'W004', 'PG004', 'C001', 'K003'),
+  ('SY004', '2026-12-13 09:00:00', 'W004', 'PG006', 'C002', 'K004'),
+  ('SY005', '2026-12-14 10:00:00', 'W005', 'PG004', 'C001', 'K005'),
+  ('SY006', '2026-12-14 19:00:00', 'W004', 'PG005', 'C003', 'K006'),
+  ('SY007', '2026-12-14 10:30:00', 'W003', 'PG004', 'C001', 'K007'),
+  ('SY008', '2026-12-15 19:00:00', 'W005', 'PG005', 'C003', 'K008');
+
+INSERT INTO perpindahan_paket (id_perpindahan, waktu_masuk, waktu_keluar, id_cabang_asal, id_cabang_tujuan, id_pengiriman) VALUES
+  ('MV001', '2026-12-10 10:00:00', '2026-12-10 15:00:00', 'C001', 'C002', 'K001'),
+  ('MV002', '2026-12-11 11:00:00', '2026-12-11 16:00:00', 'C003', 'C005', 'K002'),
+  ('MV003', '2026-12-12 12:00:00', '2026-12-12 17:00:00', 'C001', 'C004', 'K003'),
+  ('MV004', '2026-12-13 10:00:00', '2026-12-13 14:00:00', 'C002', 'C004', 'K004'),
+  ('MV005', '2026-12-14 11:00:00', '2026-12-14 16:00:00', 'C001', 'C005', 'K005'),
+  ('MV006', '2026-12-14 20:00:00', '2026-12-14 23:00:00', 'C003', 'C004', 'K006'),
+  ('MV007', '2026-12-14 11:30:00', '2026-12-14 15:30:00', 'C001', 'C002', 'K007'),
+  ('MV008', '2026-12-15 20:00:00', '2026-12-15 23:00:00', 'C003', 'C005', 'K008');
