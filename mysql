@@ -1,1 +1,218 @@
 masukin sini query nya
+
+create database jasa_pengiriman;
+
+use jasa_pengiriman;
+
+create table wilayah (
+id_wilayah int auto_increment primary key not null,
+provinsi varchar(30) not null,
+kota varchar(20) not null);
+
+create table cabang (
+id_cabang int auto_increment primary key not null,
+nama_cabang varchar(50) not null,
+alamat varchar(35) not null);
+
+create table layanan (
+id_layanan int auto_increment primary key not null,
+nama_layanan varchar(30) not null,
+estimasi_hari int(15) not null);
+
+create table pelanggan (
+id_pelanggan int auto_increment primary key not null,
+nama varchar(30) not null,
+email varchar(35) not null,
+alamat varchar(30) not null,
+no_telp varchar(30) not null);
+
+create table penerima (
+id_penerima int auto_increment primary key not null,
+nama varchar(30) not null,
+alamat varchar(40) not null,
+no_telp varchar(30) not null);
+
+create table pegawai (
+id_pegawai int auto_increment primary key not null,
+id_cabang int not null,
+nama varchar(40) not null,
+email varchar(30) not null,
+peran varchar(20) not null,
+no_telp varchar(30) not null,
+
+constraint fk_pegawai_cabang
+foreign key (id_cabang)
+references cabang(id_cabang));
+
+create table kurir (
+id_pegawai int primary key not null,
+plat_nomor varchar(20) not null,
+kendaraan varchar(30) not null,
+
+constraint fk_kurir_pegawai
+foreign key (id_pegawai)
+references pegawai(id_pegawai));
+
+create table petugas_operasional (
+id_pegawai int primary key not null,
+shift varchar(15) not null,
+
+constraint fk_petugas_pegawai
+foreign key (id_pegawai)
+references pegawai(id_pegawai));
+
+create table tarif (
+id_tarif int auto_increment primary key not null,
+id_wilayah int not null,
+id_layanan int not null,
+tarif_per_kg decimal(12,2) not null,
+tarif_minimum decimal(12,2) not null,
+
+constraint fk_tarif_wilayah
+foreign key (id_wilayah)
+references wilayah(id_wilayah),
+
+constraint fk_tarif_layanan
+foreign key (id_layanan)
+references layanan(id_layanan));
+
+create table pengiriman (
+id_pengiriman int auto_increment primary key not null,
+id_tarif int not null,
+id_penerima int not null,
+id_pelanggan int not null,
+id_pegawai int not null,
+id_cabang int not null,
+nomor_resi varchar(50) not null,
+tanggal_pengiriman datetime not null,
+total_biaya decimal(12,2) not null,
+status_akhir varchar(30) not null,
+
+constraint fk_pengiriman_tarif
+foreign key (id_tarif)
+references tarif(id_tarif),
+
+constraint fk_pengiriman_penerima
+foreign key (id_penerima)
+references penerima(id_penerima),
+
+constraint fk_pengiriman_pelanggan
+foreign key (id_pelanggan)
+references pelanggan(id_pelanggan),
+
+constraint fk_pengiriman_pegawai
+foreign key (id_pegawai)
+references pegawai(id_pegawai),
+
+constraint fk_pengiriman_cabang
+foreign key (id_cabang)
+references cabang(id_cabang));
+
+create table penyortiran (
+id_penyortiran int auto_increment primary key not null,
+id_wilayah int not null,
+id_pegawai int not null,
+id_pengiriman int not null,
+waktu_sortir datetime not null,
+
+constraint fk_penyortiran_wilayah
+foreign key (id_wilayah)
+references wilayah(id_wilayah),
+
+constraint fk_penyortiran_pegawai
+foreign key (id_pegawai)
+references pegawai(id_pegawai),
+
+constraint fk_penyortiran_pengiriman
+foreign key (id_pengiriman)
+references pengiriman(id_pengiriman));
+
+create table perpindahan_paket (
+id_perpindahan int auto_increment primary key not null,
+id_cabang_asal int not null,
+id_cabang_tujuan int not null,
+id_pengiriman int not null,
+waktu_masuk datetime not null,
+waktu_keluar datetime not null,
+
+constraint fk_perpindahan_cabang_asal
+foreign key (id_cabang_asal)
+references cabang(id_cabang),
+
+constraint fk_perpindahan_cabang_tujuan
+foreign key (id_cabang_tujuan)
+references cabang(id_cabang),
+
+constraint fk_perpindahan_pengiriman
+foreign key (id_pengiriman)
+references pengiriman(id_pengiriman));
+
+create table paket (
+id_paket int auto_increment primary key not null,
+id_pengiriman int not null,
+jumlah int(20) not null,
+jenis_barang varchar(50) not null,
+lebar decimal(12,2) not null,
+panjang decimal(12,2) not null,
+berat decimal(12,2) not null,
+
+constraint fk_paket_pengiriman
+foreign key (id_pengiriman)
+references pengiriman(id_pengiriman));
+
+create table pembayaran (
+id_pembayaran int auto_increment primary key not null,
+id_pengiriman int not null,
+jumlah decimal(12,2) not null,
+tanggal_bayar datetime not null,
+metode varchar(20) not null,
+status varchar(20) not null,
+
+constraint fk_pembayaran_pengiriman
+foreign key (id_pengiriman)
+references pengiriman(id_pengiriman));
+
+create table riwayat_status (
+id_riwayat int auto_increment primary key not null,
+id_pengiriman int not null,
+status varchar(30) not null,
+waktu datetime not null,
+keterangan varchar(50) not null,
+
+constraint fk_riwayat_pengiriman
+foreign key (id_pengiriman)
+references pengiriman(id_pengiriman));
+
+create table penugasan_kurir (
+id_penugasan int auto_increment primary key not null,
+id_pengiriman int not null,
+id_pegawai int not null,
+tanggal_tugas datetime not null,
+
+constraint fk_penugasan_pengiriman
+foreign key (id_pengiriman)
+references pengiriman(id_pengiriman),
+
+constraint fk_penugasan_kurir
+foreign key (id_pegawai)
+references kurir(id_pegawai));
+
+create table bukti_penerimaan (
+id_bukti int auto_increment primary key not null,
+id_penugasan int not null,
+waktu_penerimaan datetime not null,
+foto varchar(250) not null,
+
+constraint fk_penerimaan_penugasan
+foreign key (id_penugasan)
+references penugasan_kurir(id_penugasan));
+
+create table penerimaan_gagal (
+id_gagal int auto_increment primary key not null,
+id_penugasan int not null,
+waktu datetime not null,
+alasan varchar(50) not null,
+
+constraint fk_gagal_penugasan
+foreign key (id_penugasan)
+references penugasan_kurir(id_penugasan));
