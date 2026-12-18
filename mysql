@@ -1,4 +1,3 @@
-
 create database jasa_pengiriman;
 
 use jasa_pengiriman;
@@ -214,6 +213,8 @@ id_penugasan varchar(10) not null,
 waktu_penerimaan datetime not null,
 foto varchar(250) not null,
 
+constraint uq_bukti_penugasan UNIQUE (id_penugasan),
+
 constraint fk_penerimaan_penugasan
 foreign key (id_penugasan)
 references penugasan_kurir(id_penugasan));
@@ -223,6 +224,8 @@ id_gagal varchar(10) primary key not null,
 id_penugasan varchar(10) not null,
 waktu datetime not null,
 alasan varchar(50) not null,
+
+constraint uq_gagal_penugasan UNIQUE (id_penugasan),
 
 constraint fk_gagal_penugasan
 foreign key (id_penugasan)
@@ -239,7 +242,7 @@ BEGIN
     WHERE id_penugasan = NEW.id_penugasan
   ) THEN
       SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan gagal';
+        SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan gagal';
   END IF;
 END//
 
@@ -253,16 +256,39 @@ BEGIN
     WHERE id_penugasan = NEW.id_penugasan
   ) THEN 
       SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan berhasil';
+        SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan berhasil';
   END IF;
 END//
+
+CREATE TRIGGER cek_penerimaan_berhasil_update
+BEFORE UPDATE ON bukti_penerimaan
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1 
+    FROM penerimaan_gagal
+    WHERE id_penugasan = NEW.id_penugasan
+  ) THEN
+      SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan gagal';
+  END IF;
+END//
+
+CREATE TRIGGER cek_penerimaan_gagal_update
+BEFORE UPDATE ON penerimaan_gagal
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM bukti_penerimaan
+    WHERE id_penugasan = NEW.id_penugasan
+  ) THEN
+      SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan berhasil';\
+  END IF;
+END//
+
 DELIMITER ;
-
-ALTER TABLE bukti_penerimaan
-ADD constraint uq_bukti_penugasan UNIQUE (id_penugasan);
-
-ALTER TABLE penerimaan_gagal
-ADD constraint uq_gagal_penugasan UNIQUE (id_penugasan);
 
 INSERT INTO wilayah (id_wilayah, provinsi, kota) VALUES
   ('W001', 'Jawa Barat', 'Bandung'),
@@ -324,11 +350,11 @@ INSERT INTO pengiriman (id_pengiriman, nomor_resi, tanggal_pengiriman, total_bia
   ('K001', 'RES001', '2026-12-10 08:30:00', 90000, 'Dalam Perjalanan', 'T002', 'PN001', 'PL001', 'PG004', 'C001', 'C002'),
   ('K002', 'RES002', '2026-12-11 08:00:00', 60000, 'Terkirim', 'T001', 'PN002', 'PL002', 'PG005', 'C003', 'C005'),
   ('K003', 'RES003', '2026-12-12 08:30:00', 22500, 'Terkendala', 'T003', 'PN003', 'PL003', 'PG004', 'C001', 'C004'),
-  ('K004', 'RES004', '2026-12-13 08:00:00', 75000, 'Terkirim', 'T001', 'PN004', 'PL004', 'PG006', 'C002', 'C004'),
+  ('K004', 'RES004', '2026-12-13 08:00:00', 37500, 'Terkirim', 'T001', 'PN004', 'PL004', 'PG006', 'C002', 'C004'),
   ('K005', 'RES005', '2026-12-14 09:00:00', 24000, 'Dalam Perjalanan', 'T002', 'PN005', 'PL001', 'PG004', 'C001', 'C005'),
   ('K006', 'RES006', '2026-12-14 17:30:00', 90000, 'Dalam Perjalanan', 'T003', 'PN003', 'PL002', 'PG005', 'C003', 'C004'),
   ('K007', 'RES007', '2026-12-14 09:30:00', 30000, 'Terkirim', 'T002', 'PN006', 'PL003', 'PG004', 'C001', 'C002'),
-  ('K008', 'RES008', '2026-12-15 17:00:00', 36000, 'Terkendala', 'T001', 'PN002', 'PL002', 'PG005', 'C003', 'C005');
+  ('K008', 'RES008', '2026-12-15 17:00:00', 24000, 'Terkendala', 'T001', 'PN002', 'PL002', 'PG005', 'C003', 'C005');
 
 INSERT INTO paket (id_paket, jumlah, jenis_barang, lebar, panjang, berat, id_pengiriman) VALUES
   ('PK001', 1, 'Sepatu', 25, 35, 2, 'K001'),
@@ -346,11 +372,11 @@ INSERT INTO pembayaran (id_pembayaran, jumlah, tanggal_bayar, metode, status, id
   ('BY001', 90000, '2026-12-10 08:43:00', 'Transfer', 'Lunas', 'K001'),
   ('BY002', 60000, '2026-12-11 08:16:00', 'QRIS', 'Lunas', 'K002'),
   ('BY003', 22500, '2026-12-12 08:49:00', 'Tunai', 'Lunas', 'K003'),
-  ('BY004', 75000, '2026-12-13 08:22:00', 'Transfer', 'Lunas', 'K004'),
+  ('BY004', 37500, '2026-12-13 08:22:00', 'Transfer', 'Lunas', 'K004'),
   ('BY005', 24000, '2026-12-14 09:25:00', 'QRIS', 'Lunas', 'K005'),
   ('BY006', 90000, '2026-12-14 17:58:00', 'Transfer', 'Lunas', 'K006'),
   ('BY007', 30000, '2026-12-14 10:01:00', 'Tunai', 'Lunas', 'K007'),
-  ('BY008', 36000, '2026-12-15 17:34:00', 'QRIS', 'Lunas', 'K008');
+  ('BY008', 24000, '2026-12-15 17:34:00', 'QRIS', 'Lunas', 'K008');
 
 INSERT INTO riwayat_status (id_riwayat, status, waktu, keterangan, id_pengiriman) VALUES
   ('R001', 'Dibuat', '2026-12-10 08:30:00', 'Data pengiriman dibuat', 'K001'),
@@ -383,7 +409,6 @@ INSERT INTO riwayat_status (id_riwayat, status, waktu, keterangan, id_pengiriman
   ('R028', 'Dalam Perjalanan', '2026-12-15 23:00:00', 'Paket berangkat dari cabang asal', 'K008'),
   ('R029', 'Terkendala', '2026-12-17 12:30:00', 'Paket gagal terkirim', 'K008');
 
--- penugasan_kurir
 INSERT INTO penugasan_kurir (id_penugasan, tanggal_tugas, id_pengiriman, id_pegawai) VALUES
   ('TU001', '2026-12-10 08:16:00', 'K001', 'PG001'),
   ('TU002', '2026-12-14 07:27:00', 'K002', 'PG002'),
