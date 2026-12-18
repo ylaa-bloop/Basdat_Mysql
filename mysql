@@ -103,7 +103,7 @@ references pelanggan(id_pelanggan),
 
 constraint fk_pengiriman_pegawai
 foreign key (id_pegawai)
-references pegawai(id_pegawai),
+references petugas_operasional(id_pegawai),
 
 constraint fk_pengiriman_cabang_asal
 foreign key (id_cabang_asal)
@@ -350,10 +350,10 @@ INSERT INTO pengiriman (id_pengiriman, nomor_resi, tanggal_pengiriman, total_bia
   ('K001', 'RES001', '2026-12-10 08:30:00', 90000, 'Dalam Perjalanan', 'T002', 'PN001', 'PL001', 'PG004', 'C001', 'C002'),
   ('K002', 'RES002', '2026-12-11 08:00:00', 60000, 'Terkirim', 'T001', 'PN002', 'PL002', 'PG005', 'C003', 'C005'),
   ('K003', 'RES003', '2026-12-12 08:30:00', 22500, 'Terkendala', 'T003', 'PN003', 'PL003', 'PG004', 'C001', 'C004'),
-  ('K004', 'RES0ok04', '2026-12-13 08:00:00', 37500, 'Terkirim', 'T001', 'PN004', 'PL004', 'PG006', 'C002', 'C004'),
-  ('K005', 'RES005', '2026-12-14 09:00:00', 24000, 'Dalam Perjalanan', 'T002', 'PN005', 'PL001', 'PG004', 'C001', 'C005'),
+  ('K004', 'RES004', '2026-12-13 08:00:00', 37500, 'Terkirim', 'T003', 'PN004', 'PL004', 'PG006', 'C002', 'C001'),
+  ('K005', 'RES005', '2026-12-14 09:00:00', 24000, 'Dalam Perjalanan', 'T001', 'PN005', 'PL001', 'PG004', 'C001', 'C003'),
   ('K006', 'RES006', '2026-12-14 17:30:00', 90000, 'Dalam Perjalanan', 'T003', 'PN003', 'PL002', 'PG005', 'C003', 'C004'),
-  ('K007', 'RES007', '2026-12-14 09:30:00', 30000, 'Terkirim', 'T002', 'PN006', 'PL003', 'PG004', 'C001', 'C002'),
+  ('K007', 'RES007', '2026-12-14 09:30:00', 45000, 'Terkirim', 'T002', 'PN006', 'PL003', 'PG004', 'C001', 'C002'),
   ('K008', 'RES008', '2026-12-15 17:00:00', 24000, 'Terkendala', 'T001', 'PN002', 'PL002', 'PG005', 'C003', 'C005');
 
 INSERT INTO paket (id_paket, jumlah, jenis_barang, lebar, panjang, berat, id_pengiriman) VALUES
@@ -375,7 +375,7 @@ INSERT INTO pembayaran (id_pembayaran, jumlah, tanggal_bayar, metode, status, id
   ('BY004', 37500, '2026-12-13 08:22:00', 'Transfer', 'Lunas', 'K004'),
   ('BY005', 24000, '2026-12-14 09:25:00', 'QRIS', 'Lunas', 'K005'),
   ('BY006', 90000, '2026-12-14 17:58:00', 'Transfer', 'Lunas', 'K006'),
-  ('BY007', 30000, '2026-12-14 10:01:00', 'Tunai', 'Lunas', 'K007'),
+  ('BY007', 45000, '2026-12-14 10:01:00', 'Tunai', 'Lunas', 'K007'),
   ('BY008', 24000, '2026-12-15 17:34:00', 'QRIS', 'Lunas', 'K008');
 
 INSERT INTO riwayat_status (id_riwayat, status, waktu, keterangan, id_pengiriman) VALUES
@@ -410,7 +410,7 @@ INSERT INTO riwayat_status (id_riwayat, status, waktu, keterangan, id_pengiriman
   ('R029', 'Terkendala', '2026-12-17 12:30:00', 'Paket gagal terkirim', 'K008');
 
 INSERT INTO penugasan_kurir (id_penugasan, tanggal_tugas, id_pengiriman, id_pegawai) VALUES
-  ('TU001', '2026-12-10 08:16:00', 'K001', 'PG001'),
+  ('TU001', '2026-12-10 08:36:00', 'K001', 'PG001'),
   ('TU002', '2026-12-14 07:27:00', 'K002', 'PG002'),
   ('TU003', '2026-12-16 08:38:00', 'K003', 'PG003'),
   ('TU004', '2026-12-15 07:49:00', 'K004', 'PG003'),
