@@ -1,0 +1,1 @@
+ALTER TABLE pengiriman ADD CONSTRAINT uq_pengiriman_resi UNIQUE (nomor_resi);
