@@ -226,6 +226,41 @@ constraint fk_gagal_penugasan
 foreign key (id_penugasan)
 references penugasan_kurir(id_penugasan));
 
+DELIMITER //
+CREATE TRIGGER cek_penerimaan_berhasil
+BEFORE INSERT ON bukti_penerimaan
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM penerimaan_gagal
+    WHERE id_penugasan = NEW.id_penugasan
+  ) THEN
+      SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan gagal';
+  END IF;
+END//
+
+CREATE TRIGGER cek_penerimaan_gagal
+BEFORE INSERT ON penerimaan_gagal
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM bukti_penerimaan
+    WHERE id_penugasan = NEW.id_penugasan
+  ) THEN 
+      SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan berhasil';
+  END IF;
+END//
+DELIMITER ;
+
+ALTER TABLE bukti_penerimaan
+ADD constraint uq_bukti_penugasan UNIQUE (id_penugasan);
+
+ALTER TABLE penerimaan_gagal
+ADD constraint uq_gagal_penugasan UNIQUE (id_penugasan);
 
 INSERT INTO wilayah (id_wilayah, provinsi, kota) VALUES
   ('W001', 'Jawa Barat', 'Bandung'),
