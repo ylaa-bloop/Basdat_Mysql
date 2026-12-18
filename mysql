@@ -88,6 +88,8 @@ tanggal_pengiriman datetime not null,
 total_biaya decimal(12,2) not null,
 status_akhir varchar(30) not null,
 
+constraint uq_pengiriman_nomor_resi UNIQUE (nomor_resi),
+
 constraint fk_pengiriman_tarif
 foreign key (id_tarif)
 references tarif(id_tarif),
