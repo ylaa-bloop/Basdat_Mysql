@@ -283,8 +283,8 @@ BEGIN
     FROM bukti_penerimaan
     WHERE id_penugasan = NEW.id_penugasan
   ) THEN
-      SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan berhasil';\
+      SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Penugasan ini sudah tercatat sebagai penerimaan berhasil';
   END IF;
 END//
 
@@ -350,7 +350,7 @@ INSERT INTO pengiriman (id_pengiriman, nomor_resi, tanggal_pengiriman, total_bia
   ('K001', 'RES001', '2026-12-10 08:30:00', 90000, 'Dalam Perjalanan', 'T002', 'PN001', 'PL001', 'PG004', 'C001', 'C002'),
   ('K002', 'RES002', '2026-12-11 08:00:00', 60000, 'Terkirim', 'T001', 'PN002', 'PL002', 'PG005', 'C003', 'C005'),
   ('K003', 'RES003', '2026-12-12 08:30:00', 22500, 'Terkendala', 'T003', 'PN003', 'PL003', 'PG004', 'C001', 'C004'),
-  ('K004', 'RES004', '2026-12-13 08:00:00', 37500, 'Terkirim', 'T001', 'PN004', 'PL004', 'PG006', 'C002', 'C004'),
+  ('K004', 'RES0ok04', '2026-12-13 08:00:00', 37500, 'Terkirim', 'T001', 'PN004', 'PL004', 'PG006', 'C002', 'C004'),
   ('K005', 'RES005', '2026-12-14 09:00:00', 24000, 'Dalam Perjalanan', 'T002', 'PN005', 'PL001', 'PG004', 'C001', 'C005'),
   ('K006', 'RES006', '2026-12-14 17:30:00', 90000, 'Dalam Perjalanan', 'T003', 'PN003', 'PL002', 'PG005', 'C003', 'C004'),
   ('K007', 'RES007', '2026-12-14 09:30:00', 30000, 'Terkirim', 'T002', 'PN006', 'PL003', 'PG004', 'C001', 'C002'),
